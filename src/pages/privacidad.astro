@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro';
+const h2 = 'mt-10 text-xl font-bold';
+const p = 'mt-3 text-white/80';
+---
+
+<Layout
+	title="Privacidad · Decodificador y verificador de JWT"
+	description="Los tokens, secretos y claves no salen de tu navegador: no se envían, no se guardan y no hay cookies. Y por qué no descargamos claves de Internet."
+>
+	<article class="mx-auto w-full max-w-[720px] px-4 py-16 md:px-6 md:py-24">
+		<p class="font-mono text-sm uppercase tracking-[0.08em] text-cyan-500">$ cat privacidad.txt</p>
+		<h1 class="mt-4 text-3xl font-bold md:text-4xl">Privacidad</h1>
+		<p class="mt-4 text-white/80">
+			Un JWT es una credencial: quien tiene uno válido puede actuar como su dueño. Por eso esta herramienta está hecha para que nada de lo que escribes salga de tu navegador. Esto es lo que pasa con tus datos.
+		</p>
+
+		<h2 class="mt-12 text-xl font-bold">Nada sale de tu navegador</h2>
+		<p class={p}>
+			Los tokens, los secretos y las claves se procesan en tu equipo con JavaScript y con Web Crypto, la criptografía que trae el navegador. No hay servidor que los reciba ni formularios que los envíen. Puedes cargar la página, desconectarte de Internet y seguir usándola.
+		</p>
+
+		<h2 class={h2}>No se guarda nada</h2>
+		<p class={p}>
+			No usamos cookies, localStorage, sessionStorage ni IndexedDB. Tampoco hay historial ni enlaces para compartir: un enlace pondría el token en una dirección, y las direcciones se guardan en muchos sitios. Al cerrar o recargar la pestaña, todo desaparece. «Borrar todo» lo quita de la página al momento.
+		</p>
+
+		<h2 class={h2}>Ocultación automática</h2>
+		<p class={p}>
+			El token, los secretos y las claves se ocultan tras 5 minutos sin actividad o cuando cambias de pestaña. Siguen en la memoria de la página hasta que la cierres o los borres. El contenido decodificado no se oculta.
+		</p>
+
+		<h2 class={h2}>Por qué no descargamos claves de Internet</h2>
+		<p class={p}>
+			Muchos emisores publican sus claves en una dirección (JWKS). Descargarlas obligaría a hacer una petición a otro servidor, que sabría qué emisor estás mirando y cuándo. Además, la dirección podría haberla escrito un atacante en el propio token. Por eso te pedimos que la abras tú y pegues el contenido.
+		</p>
+
+		<h2 class={h2}>Claves privadas</h2>
+		<p class={p}>
+			No las pedimos ni las aceptamos. Si pegas una en el campo de la clave, la borramos del campo. Los pares de claves que generas en «Crear» solo viven en la memoria de la pestaña y la parte privada no se puede exportar.
+		</p>
+
+		<h2 class={h2}>El portapapeles y los informes</h2>
+		<p class={p}>
+			Solo copiamos algo cuando pulsas un botón de copiar. Lo que está en el portapapeles lo pueden leer otros programas: después de copiar un token, copia otra cosa encima. El informe en Markdown nunca lleva la firma ni el token completo, y oculta los datos personales salvo que elijas lo contrario. Revísalo antes de compartirlo: un claim propio de tu aplicación puede tener datos que no reconocemos.
+		</p>
+
+		<h2 class={h2}>Sin registro, sin anuncios, sin seguimiento</h2>
+		<p class={p}>
+			No hace falta cuenta. No hay anuncios ni analítica, y la página no carga nada de terceros: las fuentes van incluidas.
+		</p>
+
+		<h2 class={h2}>Lo que sí puede ocurrir</h2>
+		<p class={p}>
+			La página se sirve desde el hosting, que, como cualquier servidor web, puede registrar datos técnicos de la visita, como tu dirección IP pública. Eso no incluye nada de lo que pegas o escribes. Las extensiones de tu navegador sí pueden leer lo que hay en cualquier página: si vas a trabajar con tokens de producción, usa una ventana sin extensiones.
+		</p>
+
+		<p class="mt-12 text-sm text-white/60">
+			<a href="/" class="text-cyan-400 hover:underline">Volver al decodificador de JWT</a>
+		</p>
+	</article>
+</Layout>

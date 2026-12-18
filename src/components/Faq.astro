@@ -1,0 +1,43 @@
+---
+// Preguntas frecuentes, con el mismo marcado que el FAQ del resto de herramientas.
+const faq = [
+	{
+		question: '¿Envías mis tokens a algún sitio?',
+		answer: 'No. La página decodifica, verifica y firma en tu navegador, sin hacer ninguna petición con tus datos. Tampoco los guarda: no hay cookies ni almacenamiento, y al cerrar la pestaña desaparecen. Puedes comprobarlo en la pestaña Red de las herramientas de desarrollo, o cargar la página, desconectarte de Internet y usarla.',
+	},
+	{
+		question: '¿Por qué no puedo verificar un token de Microsoft Graph?',
+		answer: 'Porque Microsoft los firma con un formato propio: la cabecera lleva un nonce que se transforma antes de firmar, así que la firma no cuadra con el token que tú ves. Solo Graph puede comprobarla. Es normal y no significa que el token sea falso. Si tu API recibe un token con aud de Graph, el error es otro: el cliente ha pedido el token para la API equivocada.',
+	},
+	{
+		question: '¿Qué es alg: none?',
+		answer: 'Un valor que indica que el token no lleva firma. El estándar lo permite, pero en la práctica es una puerta abierta: cualquiera puede escribir un token con los datos que quiera. Hubo librerías que lo aceptaban al verificar. Tu aplicación debe tener una lista cerrada de algoritmos admitidos, y none no puede estar en ella.',
+	},
+	{
+		question: '¿Qué hago si he pegado un token de producción en otra web?',
+		answer: 'Trátalo como una contraseña filtrada. Si puedes, revoca la sesión del usuario: en Entra ID, con «Revocar sesiones» en su ficha; ten en cuenta que un access token ya emitido puede seguir valiendo hasta su exp. Si tu aplicación tiene una lista de tokens revocados, añade su jti. Si lo que pegaste fue el secreto o la clave privada, cámbialos cuanto antes: con ellos se pueden firmar tokens nuevos.',
+	},
+	{
+		question: '¿Por qué no descargáis las claves JWKS?',
+		answer: 'Porque habría que hacer una petición a la dirección que indica el token, y eso rompería la promesa de que nada sale de tu navegador. Además, esa dirección la puede haber escrito un atacante. Abre tú la dirección de las claves de tu proveedor, copia el contenido y pégalo: elegimos la clave correcta por su kid.',
+	},
+	{
+		question: 'La firma es válida. ¿Puedo fiarme del token?',
+		answer: 'Solo a medias. Una firma válida demuestra que lo emitió quien tiene la clave y que nadie lo ha cambiado. Falta comprobar que no ha caducado (exp), que lo emitió quien esperas (iss) y que es para tu aplicación (aud). Un token auténtico, pero emitido para otra aplicación, no debe valer en la tuya.',
+	},
+];
+---
+
+<div class="mt-10 divide-y divide-white/10 border-y border-white/10">
+	{
+		faq.map((item) => (
+			<details class="group py-5">
+				<summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-white hover:text-cyan-400">
+					{item.question}
+					<span aria-hidden="true" class="font-mono text-cyan-400 transition group-open:rotate-45">+</span>
+				</summary>
+				<p class="mt-3 max-w-prose text-white/80">{item.answer}</p>
+			</details>
+		))
+	}
+</div>
