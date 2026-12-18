@@ -1,0 +1,60 @@
+# Si algún paso falla, no se despliega.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar tipos de Astro
+        run: npx astro check
+
+      - name: Tests unitarios
+        run: npm test
+
+      - name: Build
+        run: npx astro build
+
+      - name: Comprobar CSP (sin scripts, estilos ni atributos style en línea)
+        run: |
+          fail=0
+          for f in $(find dist -name '*.html'); do
+            if grep -q '<style' "$f" || grep -q ' style="' "$f" || grep -o '<script[^>]*>' "$f" | grep -vq 'src='; then
+              echo "Hay scripts o estilos en línea en $f"; fail=1
+            fi
+          done
+          exit $fail
+
+      # Un token es una credencial: nada de red, almacenamiento, registros, HTML sin escapar ni datos en la URL.
+      - name: Sin red, almacenamiento, registros ni HTML sin escapar
+        run: |
+          if grep -rnE "fetch\(|XMLHttpRequest|sendBeacon|new WebSocket|EventSource|localStorage|sessionStorage|indexedDB|document\.cookie|console\.|innerHTML|outerHTML|insertAdjacentHTML|document\.write|history\.(push|replace)State|location\.(hash|search|href)\s*=" src/scripts src/lib src/data src/components --include='*.ts' --include='*.astro' --exclude='*.test.ts' | grep -vE ':\s*(//|\*|/\*)|nunca con innerHTML'; then
+            echo "Prohibido: los tokens, secretos y claves no pueden salir de la página ni guardarse." && exit 1
+          fi
+
+      - name: Sin claves privadas en el repositorio
+        run: |
+          if grep -rnE "BEGIN [A-Z ]*PRIVATE KEY-----[[:space:]]*(\\\\n)?[A-Za-z0-9+/]{40}" src; then
+            echo "Hay una clave privada en el repositorio." && exit 1
+          fi
+
+      # Lighthouse CI sin subir resultados a ningún servicio externo (ver lighthouserc.json).
+      - name: Lighthouse CI
+        run: npx -y @lhci/cli@0.14.0 autorun
