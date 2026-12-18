@@ -1,0 +1,259 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Estilos globales. Tokens de marca según docs/BRAND.md de porfolio-dev.
+ * Este archivo es externo (no en línea) para que la CSP no necesite 'unsafe-inline'.
+ */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: 'Onest Variable', system-ui, sans-serif;
+    background-color: #050810;
+    color: #ffffff;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #050810;
+  }
+
+  /* Los elementos con el atributo hidden deben ocultarse aunque tengan clases como flex */
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Foco visible para teclado */
+  :focus-visible {
+    outline: 2px solid #0ea5e9;
+    outline-offset: 3px;
+  }
+}
+
+/*
+ * Componentes compartidos. Copiados de wifi-rohdev (WifiForm.astro) y de
+ * qr.rohdev.es (main.css: .action, .action-secondary, .signal, .form-footer),
+ * para que el generador se vea igual que en las otras herramientas.
+ */
+@layer components {
+  .field {
+    @apply w-full rounded-lg border border-white/15 bg-white/5 px-4 py-3 text-white focus:border-cyan-400 focus:outline-none;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-accent;
+  }
+  .field:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  .field-label {
+    @apply block text-sm font-medium text-white/80;
+  }
+  .segment {
+    @apply rounded-lg border border-white/15 px-3 py-2.5 text-sm font-medium text-white/80 transition hover:border-cyan-400 hover:text-cyan-400;
+  }
+  .segment[aria-pressed="true"],
+  .segment[aria-selected="true"] {
+    @apply border-cyan-400 bg-cyan-500/15 text-cyan-400;
+  }
+  .error-text {
+    @apply mt-1 min-h-[1.25rem] text-sm text-accent;
+  }
+  .action,
+  .action-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors;
+    touch-action: manipulation;
+  }
+  .action {
+    @apply border-cyan-400 bg-cyan-500/15 text-cyan-400 hover:bg-cyan-500/25;
+  }
+  .action:disabled {
+    @apply cursor-not-allowed border-white/15 bg-transparent text-white/40;
+  }
+  .action-secondary {
+    @apply border-white/20 bg-transparent text-white/80 hover:border-cyan-400 hover:text-cyan-400;
+  }
+  .action-secondary:disabled {
+    @apply cursor-not-allowed text-white/40 hover:border-white/20 hover:text-white/40;
+  }
+  .action.success {
+    @apply border-green-400 text-green-400;
+  }
+  .signal {
+    @apply font-mono text-xs uppercase tracking-[0.08em] text-cyan-400/80;
+  }
+  .form-footer {
+    @apply flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6;
+  }
+
+  /* Tablas de resultados: desplazamiento horizontal y primera columna fija */
+  .table-wrap {
+    @apply mt-4 overflow-x-auto rounded-xl border border-white/10;
+  }
+  .data-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .data-table caption {
+    @apply px-4 py-3 text-left font-mono text-xs uppercase tracking-[0.08em] text-white/60;
+  }
+  .data-table th,
+  .data-table td {
+    @apply whitespace-nowrap border-t border-white/10 px-4 py-2.5;
+  }
+  .data-table thead th {
+    @apply font-mono text-xs font-medium uppercase tracking-[0.08em] text-white/60;
+  }
+  .data-table td {
+    @apply font-mono text-white;
+  }
+  .data-table tbody th {
+    @apply font-medium text-white;
+  }
+  .data-table thead th:first-child,
+  .data-table tbody th:first-child {
+    @apply sticky left-0 z-[1] bg-[#050810];
+  }
+  .textarea {
+    @apply min-h-[9rem] resize-y font-mono text-sm leading-relaxed;
+  }
+
+  /* ---------- Copiados de dns-rohdev ---------- */
+
+  /* Etiquetas de estado: FIRMA VÁLIDA, CADUCADO… Siempre con texto, nunca solo color. */
+  .status-tag {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.08em];
+  }
+  .status-tag::before {
+    content: '●';
+    font-size: 0.6rem;
+  }
+  .status-pass {
+    @apply border-green-400/40 bg-green-400/10 text-green-400;
+  }
+  .status-fail {
+    @apply border-red-400/40 bg-red-400/10 text-red-400;
+  }
+  .status-warn {
+    @apply border-amber-400/40 bg-amber-400/10 text-amber-400;
+  }
+  .status-muted {
+    @apply border-white/20 bg-white/5 text-white/60;
+  }
+  .status-info {
+    @apply border-cyan-400/40 bg-cyan-500/10 text-cyan-300;
+  }
+
+  /* Chip técnico (permisos, algoritmo, versión) */
+  .chip {
+    @apply inline-flex items-center whitespace-nowrap rounded border border-white/15 px-2 py-0.5 font-mono text-xs uppercase tracking-[0.06em] text-white/80;
+  }
+
+  /* Avisos: ámbar funcional, como en pass */
+  .notice {
+    @apply rounded-lg border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-sm text-white/80;
+  }
+
+  .kv {
+    @apply mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[9rem_minmax(0,1fr)];
+  }
+  .kv dt {
+    @apply pt-1 font-mono text-xs uppercase tracking-[0.08em] text-white/60 sm:pt-0.5;
+  }
+  .kv dd {
+    @apply min-w-0 break-words font-mono text-white;
+  }
+  .raw-block {
+    @apply mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-xl border border-white/10 bg-black/30 p-4 font-mono text-xs text-white/80;
+  }
+
+  /* ---------- Propios de JWT ---------- */
+
+  /* Las tres partes del token, siempre con los mismos colores. Sobre #050810 cumplen AA. */
+  .jwt-header {
+    color: #0ea5e9;
+  }
+  .jwt-payload {
+    color: #8b5cf6;
+  }
+  .jwt-signature {
+    color: #ec4899;
+  }
+  .jwt-dot {
+    @apply text-white/60;
+  }
+  .token-view {
+    @apply max-h-72 overflow-auto break-all rounded-xl border border-white/10 bg-[#050810] p-4 font-mono text-sm leading-relaxed;
+  }
+
+  /* Panel de una parte: borde superior y título con su color */
+  .part {
+    @apply min-w-0 rounded-2xl border border-white/10 bg-white/5 p-6;
+    border-top-width: 2px;
+  }
+  .part-header {
+    border-top-color: #0ea5e9;
+  }
+  .part-payload {
+    border-top-color: #8b5cf6;
+  }
+  .part-signature {
+    border-top-color: #ec4899;
+  }
+
+  /* JSON con resaltado propio */
+  .json-view {
+    @apply mt-4 max-h-[32rem] overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-[#050810] p-4 font-mono text-sm leading-relaxed text-white [overflow-wrap:anywhere];
+  }
+  .js-key {
+    color: #67e8f9;
+  }
+  .js-number {
+    color: #8b5cf6;
+  }
+  .js-literal {
+    color: #ec4899;
+  }
+  .js-punct {
+    @apply text-white/60;
+  }
+
+  /*
+   * Ocultación: con html.concealed, el token, los secretos y las claves desaparecen
+   * y en su lugar queda un aviso con el botón «Mostrar».
+   */
+  html.concealed [data-sensitive] {
+    display: none !important;
+  }
+  html:not(.concealed) [data-conceal-note] {
+    display: none !important;
+  }
+  .conceal-note {
+    @apply flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-white/15 p-4 text-sm text-white/60;
+  }
+}
+
+/* Impresión: sin cabecera, pie ni cursor. El token, los secretos y las claves no se imprimen nunca. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  main * {
+    color: #000 !important;
+    background: transparent !important;
+  }
+  header,
+  footer,
+  button,
+  [data-sensitive],
+  [data-conceal-note] {
+    display: none !important;
+  }
+}
