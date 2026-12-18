@@ -191,9 +191,9 @@
     @apply max-h-72 overflow-auto break-all rounded-xl border border-white/10 bg-[#050810] p-4 font-mono text-sm leading-relaxed;
   }
 
-  /* Panel de una parte: borde superior y título con su color */
+  /* Panel de una parte: borde superior y título con su color. Fondo #050810: sobre bg-white/5 el violeta no llega a AA. */
   .part {
-    @apply min-w-0 rounded-2xl border border-white/10 bg-white/5 p-6;
+    @apply min-w-0 rounded-2xl border border-white/10 bg-[#050810] p-6;
     border-top-width: 2px;
   }
   .part-header {
@@ -224,13 +224,13 @@
   }
 
   /*
-   * Ocultación: con html.concealed, el token, los secretos y las claves desaparecen
-   * y en su lugar queda un aviso con el botón «Mostrar».
+   * Ocultación: cada bloque [data-conceal] con la clase .concealed esconde su contenido
+   * y en su lugar deja un aviso con el botón «Mostrar».
    */
-  html.concealed [data-sensitive] {
+  .concealed [data-sensitive] {
     display: none !important;
   }
-  html:not(.concealed) [data-conceal-note] {
+  [data-conceal]:not(.concealed) .conceal-note {
     display: none !important;
   }
   .conceal-note {
@@ -253,7 +253,7 @@
   footer,
   button,
   [data-sensitive],
-  [data-conceal-note] {
+  .conceal-note {
     display: none !important;
   }
 }

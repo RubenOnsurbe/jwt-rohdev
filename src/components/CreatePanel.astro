@@ -1,0 +1,97 @@
+---
+// Crear tokens de prueba. Las claves se generan aquí y solo viven en memoria: no se aceptan claves privadas.
+import ColoredToken from './ColoredToken.astro';
+import ConcealNote from './ConcealNote.astro';
+import SecretField from './SecretField.astro';
+import { SIGN_ALGORITHMS } from '../lib/sign';
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+const plain = { autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' } as const;
+const groups = [
+	{ label: 'Secreto compartido (HMAC)', prefix: 'HS' },
+	{ label: 'RSA', prefix: 'RS' },
+	{ label: 'RSA-PSS', prefix: 'PS' },
+	{ label: 'Curva elíptica (ECDSA)', prefix: 'ES' },
+];
+const claims = [
+	{ add: 'iat', label: 'iat ahora' },
+	{ add: '900', label: 'exp 15 min' },
+	{ add: '3600', label: 'exp 1 h' },
+	{ add: '86400', label: 'exp 1 día' },
+	{ add: 'jti', label: 'jti aleatorio' },
+];
+---
+
+<p class="notice font-medium">Solo para pruebas. No uses estos tokens en producción.</p>
+<p id="create-unsupported" class="notice mt-4" hidden>Tu navegador no ofrece Web Crypto en esta página, así que no se pueden firmar tokens. Hace falta HTTPS.</p>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2 lg:items-start">
+	<div class="space-y-6">
+		<section aria-labelledby="create-header-title" class="part part-header">
+			<h3 id="create-header-title" class="jwt-header font-mono text-lg font-medium tracking-[0.06em]">Cabecera</h3>
+			<label for="create-header" class="sr-only">Cabecera en JSON</label>
+			<textarea id="create-header" class="field textarea mt-4 min-h-[9.5rem]" aria-describedby="create-header-error" {...plain}></textarea>
+			<p id="create-header-error" class="error-text" aria-live="polite"></p>
+		</section>
+		<section aria-labelledby="create-payload-title" class="part part-payload">
+			<h3 id="create-payload-title" class="jwt-payload font-mono text-lg font-medium tracking-[0.06em]">Contenido</h3>
+			<label for="create-payload" class="sr-only">Contenido en JSON</label>
+			<textarea id="create-payload" class="field textarea mt-4 min-h-[14rem]" aria-describedby="create-payload-error" {...plain}></textarea>
+			<p id="create-payload-error" class="error-text" aria-live="polite"></p>
+			<div role="group" aria-label="Añadir claims" class="mt-2 flex flex-wrap gap-2">
+				{claims.map((c) => <button type="button" class="segment px-2.5 py-1.5 font-mono text-xs" data-add-claim={c.add}>{c.label}</button>)}
+			</div>
+		</section>
+	</div>
+
+	<div class="space-y-6">
+		<section aria-labelledby="create-key-title" class={card}>
+			<h3 id="create-key-title" class="text-lg font-bold">Firma</h3>
+			<label for="create-alg" class="field-label mt-4">Algoritmo</label>
+			<select id="create-alg" class="field mt-2 font-mono" autocomplete="off">
+				{
+					groups.map((g) => (
+						<optgroup label={g.label} class="bg-[#050810]">
+							{SIGN_ALGORITHMS.filter((a) => a.startsWith(g.prefix)).map((a) => <option value={a}>{a}</option>)}
+						</optgroup>
+					))
+				}
+			</select>
+
+			<div id="create-hmac" class="mt-6">
+				<SecretField prefix="create" label="Secreto" />
+				<button type="button" id="create-generate-secret" class="action-secondary mt-3">Generar secreto</button>
+			</div>
+
+			<div id="create-pair" class="mt-6" hidden>
+				<p class="text-sm text-white/80">
+					El par de claves se genera en tu navegador. La privada solo vive en memoria y no se puede copiar. No aceptamos claves privadas pegadas: si necesitas firmar con la tuya, hazlo en tu entorno.
+				</p>
+				<button type="button" id="create-generate-pair" class="action-secondary mt-3">Generar par de claves</button>
+				<div id="create-public" class="mt-4" hidden>
+					<p class="field-label">Clave pública</p>
+					<pre id="create-public-pem" class="raw-block mt-2 max-h-40" tabindex="0" role="region" aria-label="Clave pública en PEM"></pre>
+					<div class="mt-3 flex flex-wrap gap-2">
+						<button type="button" id="create-copy-pem" class="action-secondary px-2.5 py-1 text-xs">Copiar PEM</button>
+						<button type="button" id="create-copy-jwk" class="action-secondary px-2.5 py-1 text-xs">Copiar JWK</button>
+					</div>
+				</div>
+			</div>
+			<div class="form-footer mt-6">
+				<button type="button" id="create-sign" class="action">Crear token</button>
+				<p id="create-status" class="text-sm text-white/60" aria-live="polite"></p>
+			</div>
+		</section>
+
+		<section id="create-result" aria-labelledby="create-result-title" class={card} data-conceal hidden>
+			<h3 id="create-result-title" class="signal">Token · Creado</h3>
+			<ConcealNote text="El token está oculto" />
+			<div data-sensitive class="mt-4">
+				<ColoredToken id="create-token" label="Token creado, por partes" />
+			</div>
+			<div class="mt-4 flex flex-wrap gap-2">
+				<button type="button" id="create-copy" class="action">Copiar token</button>
+				<button type="button" id="create-verify" class="action-secondary">Verificar este token</button>
+			</div>
+		</section>
+	</div>
+</div>

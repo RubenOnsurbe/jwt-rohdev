@@ -181,6 +181,7 @@ describe('lectura de claves', () => {
 		const parsed = parsePublicKey(text);
 		expect(parsed.ok === false && parsed.error).toBe('private');
 		expect((await verify(TOKENS.RS256, publicKey(text))).privateKey).toBe(true);
+		expect((await verify(TOKENS.HS256, secret(text))).privateKey).toBe(true);
 	});
 
 	it('rechaza un JWK o JWKS privado', () => {

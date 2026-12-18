@@ -1,0 +1,23 @@
+---
+// Panel de una parte del token (cabecera o contenido) con JSON resaltado, copiar y vista en bruto.
+// Lo pinta scripts/token-view.ts con textContent, nunca con innerHTML.
+interface Props {
+	part: 'header' | 'payload';
+	title: string;
+	hint: string;
+}
+const { part, title, hint } = Astro.props;
+---
+
+<section aria-labelledby={`${part}-title`} class={`part ${part === 'header' ? 'part-header' : 'part-payload'}`}>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h3 id={`${part}-title`} class={`font-mono text-lg font-medium tracking-[0.06em] ${part === 'header' ? 'jwt-header' : 'jwt-payload'}`}>{title}</h3>
+		<div class="flex flex-wrap gap-2">
+			<button type="button" id={`${part}-raw`} class="action-secondary px-2.5 py-1 text-xs" aria-pressed="false" disabled>Ver en bruto</button>
+			<button type="button" id={`${part}-copy`} class="action-secondary px-2.5 py-1 text-xs" aria-label={`Copiar ${title.toLowerCase()}`} disabled>Copiar</button>
+		</div>
+	</div>
+	<p class="mt-2 text-sm text-white/60">{hint}</p>
+	<pre id={`${part}-json`} class="json-view" tabindex="0" role="region" aria-label={`JSON: ${title.toLowerCase()}`}></pre>
+	<p id={`${part}-error`} class="mt-3 text-sm text-red-400" hidden></p>
+</section>

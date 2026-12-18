@@ -1,0 +1,36 @@
+---
+// Microsoft Entra ID: tipo de token, permisos y roles. Lo pinta scripts/entra-tab.ts con textContent.
+import { ROLES_REVIEWED, ROLES_SOURCE } from '../data/entra-roles';
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<div class="space-y-6">
+	<section aria-labelledby="entra-summary-title" class={card}>
+		<h3 id="entra-summary-title" class="signal">Token de Microsoft Entra ID</h3>
+		<p id="entra-headline" class="mt-4 text-2xl font-bold"></p>
+		<div id="entra-tags" class="mt-3 flex flex-wrap gap-2"></div>
+		<ul id="entra-notes" class="notice mt-4 space-y-2" hidden></ul>
+		<dl id="entra-data" class="kv mt-6"></dl>
+	</section>
+
+	<div class="grid gap-6 md:grid-cols-2">
+		<section aria-labelledby="entra-scp-title" class={card}>
+			<h3 id="entra-scp-title" class="text-lg font-bold">Permisos delegados <span class="font-mono text-sm font-normal text-white/60">scp</span></h3>
+			<p class="mt-2 text-sm text-white/60">Lo que la aplicación puede hacer en nombre del usuario.</p>
+			<ul id="entra-scp" class="mt-4 flex flex-wrap gap-2"></ul>
+		</section>
+		<section aria-labelledby="entra-roles-title" class={card}>
+			<h3 id="entra-roles-title" class="text-lg font-bold">Permisos de aplicación y roles <span class="font-mono text-sm font-normal text-white/60">roles</span></h3>
+			<p id="entra-roles-help" class="mt-2 text-sm text-white/60"></p>
+			<ul id="entra-roles" class="mt-4 flex flex-wrap gap-2"></ul>
+		</section>
+	</div>
+
+	<section aria-labelledby="entra-wids-title" class={card}>
+		<h3 id="entra-wids-title" class="text-lg font-bold">Roles de directorio <span class="font-mono text-sm font-normal text-white/60">wids</span></h3>
+		<ul id="entra-wids" class="mt-4 divide-y divide-white/10"></ul>
+		<p class="mt-4 text-sm text-white/60">
+			Nombres según la <a href={ROLES_SOURCE} target="_blank" rel="noopener noreferrer" class="text-cyan-400 underline underline-offset-2">documentación de Microsoft</a>, revisada el {ROLES_REVIEWED}.
+		</p>
+	</section>
+</div>

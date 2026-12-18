@@ -1,0 +1,13 @@
+---
+// Aviso que sustituye a un bloque oculto por la ocultación automática. Va dentro de [data-conceal].
+interface Props {
+	/** Qué está oculto, p. ej. «El token está oculto». */
+	text: string;
+}
+const { text } = Astro.props;
+---
+
+<div class="conceal-note">
+	<p><span class="font-mono text-white/80" aria-hidden="true">•••• </span>{text} por inactividad o al cambiar de pestaña.</p>
+	<button type="button" class="action-secondary" data-reveal>Mostrar</button>
+</div>

@@ -30,7 +30,7 @@ export type KeyParseResult =
 
 const fail = (error: KeyError, message: string): KeyParseResult => ({ ok: false, error, message });
 
-const PRIVATE_MESSAGE =
+export const PRIVATE_MESSAGE =
 	'Esto es una clave privada. No la uses aquí ni en ninguna web: para verificar basta la pública. La hemos quitado del campo; si era real, valora cambiarla.';
 
 /** Indicios de clave privada en un texto, aunque esté mal formada. */

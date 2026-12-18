@@ -1,0 +1,18 @@
+---
+// Token coloreado por partes: cabecera en cian, contenido en violeta y firma en rosa.
+// Lo pinta scripts/token-view.ts con textContent. La leyenda dice qué es cada color con texto.
+interface Props {
+	id: string;
+	label: string;
+}
+const { id, label } = Astro.props;
+---
+
+<div>
+	<ul class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-[0.08em] text-white/80" aria-label="Partes del token, en orden">
+		<li><span class="jwt-header" aria-hidden="true">■</span> Cabecera</li>
+		<li><span class="jwt-payload" aria-hidden="true">■</span> Contenido</li>
+		<li><span class="jwt-signature" aria-hidden="true">■</span> Firma</li>
+	</ul>
+	<div id={id} class="token-view mt-2" role="region" aria-label={label} tabindex="0" data-output></div>
+</div>

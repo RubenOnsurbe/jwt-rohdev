@@ -1,10 +1,162 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import TokenInput from '../components/TokenInput.astro';
+import ValidationPanel from '../components/ValidationPanel.astro';
+import JsonView from '../components/JsonView.astro';
+import ClaimsTable from '../components/ClaimsTable.astro';
+import ExportPanel from '../components/ExportPanel.astro';
+import VerifyPanel from '../components/VerifyPanel.astro';
+import EntraPanel from '../components/EntraPanel.astro';
+import CreatePanel from '../components/CreatePanel.astro';
+import StatusTag from '../components/StatusTag.astro';
+import Faq from '../components/Faq.astro';
+
+const tabs = [
+	{ id: 'decodificar', label: 'Decodificar', title: 'Token decodificado' },
+	{ id: 'verificar', label: 'Verificar', title: 'Verificar la firma' },
+	{ id: 'entra', label: 'Entra ID', title: 'Microsoft Entra ID' },
+	{ id: 'crear', label: 'Crear', title: 'Crear un token de prueba' },
+];
+
+const howItWorks = [
+	{
+		title: 'Cabecera',
+		color: 'jwt-header',
+		border: 'part-header',
+		text: 'Dice qué tipo de token es y con qué algoritmo está firmado (alg). A veces también qué clave se ha usado (kid).',
+	},
+	{
+		title: 'Contenido',
+		color: 'jwt-payload',
+		border: 'part-payload',
+		text: 'Los claims: quién emitió el token, para quién, a quién representa y hasta cuándo vale. Está codificado, no cifrado: lo puede leer cualquiera que tenga el token.',
+	},
+	{
+		title: 'Firma',
+		color: 'jwt-signature',
+		border: 'part-signature',
+		text: 'Se calcula con las otras dos partes y una clave. Si alguien cambia una sola letra, deja de cuadrar. Demuestra quién lo emitió, pero no oculta nada.',
+	},
+];
+
+const sectionClass = 'mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 py-16 md:px-6 md:py-24';
+const eyebrowClass = 'font-mono text-sm uppercase tracking-[0.08em] text-cyan-500';
+const h2Class = 'mt-4 text-3xl font-bold md:text-4xl';
+const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-center text-white/60';
 ---
 
-<Layout title="Decodificador y verificador de JWT · Entra ID" description="Decodifica y verifica tokens JWT en tu navegador.">
-	<section id="token" class="mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 py-16 md:px-6 md:py-24">
-		<p class="font-mono text-sm uppercase tracking-[0.08em] text-cyan-500">$ jwt decode</p>
+<Layout
+	title="Decodificador y verificador de JWT · Entra ID"
+	description="Decodifica tokens JWT, comprueba sus fechas, verifica la firma con un secreto o una clave pública y entiende los claims de Microsoft Entra ID. Todo en tu navegador."
+>
+	<section id="token" class={sectionClass}>
+		<p class={eyebrowClass}>$ jwt decode</p>
 		<h1 class="mt-4 max-w-3xl text-4xl font-bold leading-tight md:text-5xl">Decodificador y verificador de JWT</h1>
+		<p class="mt-4 max-w-prose text-white/80">
+			Pega un token y mira qué dice, si sigue vigente y si su firma es válida. Si es de Microsoft Entra ID, te explicamos sus permisos y roles. Nada sale de tu navegador.
+		</p>
+		<div class="mt-10">
+			<TokenInput />
+		</div>
 	</section>
+
+	<section id="resultados" aria-labelledby="results-heading" class="mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 pb-16 md:px-6 md:pb-24">
+		<p id="results-signal" class={eyebrowClass} role="status" aria-live="polite">ESPERANDO UN TOKEN</p>
+		<h2 id="results-heading" class={h2Class}>Resultado</h2>
+
+		<div id="herramienta-tabs" class="mt-8 scroll-mt-24">
+			<div role="tablist" aria-label="Herramientas para el token" class="flex flex-wrap gap-2">
+				{
+					tabs.map((tab, i) => (
+						<button
+							type="button"
+							role="tab"
+							id={`tab-${tab.id}`}
+							data-panel={tab.id}
+							aria-controls={tab.id}
+							aria-selected={i === 0 ? 'true' : 'false'}
+							tabindex={i === 0 ? 0 : -1}
+							class="segment"
+							hidden={tab.id === 'entra'}
+						>
+							{tab.label}
+						</button>
+					))
+				}
+			</div>
+		</div>
+
+		<div id="decodificar" role="tabpanel" aria-labelledby="tab-decodificar" class="mt-8 scroll-mt-24">
+			<h2 class="sr-only">{tabs[0].title}</h2>
+			<p data-empty class={emptyClass}>Pega un token arriba para ver su contenido.</p>
+			<div data-results hidden>
+				<ValidationPanel />
+				<div class="mt-6 grid gap-6 lg:grid-cols-2">
+					<JsonView part="header" title="Cabecera" hint="Cómo está firmado." />
+					<JsonView part="payload" title="Contenido" hint="No está cifrado: cualquiera puede leerlo." />
+				</div>
+				<div class="mt-6"><ClaimsTable /></div>
+				<ExportPanel />
+			</div>
+		</div>
+
+		<div id="verificar" role="tabpanel" aria-labelledby="tab-verificar" class="mt-8 scroll-mt-24" hidden>
+			<h2 class="sr-only">{tabs[1].title}</h2>
+			<p data-empty class={emptyClass}>Pega un token arriba para verificar su firma.</p>
+			<div data-results hidden><VerifyPanel /></div>
+		</div>
+
+		<div id="entra" role="tabpanel" aria-labelledby="tab-entra" class="mt-8 scroll-mt-24" hidden>
+			<h2 class="sr-only">{tabs[2].title}</h2>
+			<p id="entra-empty" class={emptyClass}>
+				Aquí verás el tipo de token, los permisos y los roles cuando pegues uno de Microsoft Entra ID. Si no tienes ninguno a mano, pulsa «Ejemplo de Entra ID».
+			</p>
+			<div id="entra-results" hidden><EntraPanel /></div>
+		</div>
+
+		<div id="crear" role="tabpanel" aria-labelledby="tab-crear" class="mt-8 scroll-mt-24" hidden>
+			<h2 class="sr-only">{tabs[3].title}</h2>
+			<CreatePanel />
+		</div>
+	</section>
+
+	<section id="como-funciona" aria-labelledby="how-heading" class={sectionClass}>
+		<p class={eyebrowClass}>$ man jwt</p>
+		<h2 id="how-heading" class={h2Class}>Cómo funciona</h2>
+		<p class="mt-4 max-w-prose text-white/80">
+			Un JWT (JSON Web Token) es una credencial: quien tiene uno válido puede actuar como su dueño hasta que caduque. Son tres textos en Base64URL separados por puntos.
+		</p>
+		<ol class="mt-12 grid gap-8 md:grid-cols-3">
+			{
+				howItWorks.map((step, index) => (
+					<li class={`part ${step.border}`}>
+						<p class={`font-mono text-sm ${step.color}`}>{String(index + 1).padStart(2, '0')}</p>
+						<h3 class="mt-3 font-mono text-lg font-medium tracking-[0.06em]">{step.title}</h3>
+						<p class="mt-2 text-white/80">{step.text}</p>
+					</li>
+				))
+			}
+		</ol>
+		<div class="mt-10 rounded-2xl border border-white/10 p-6">
+			<h3 class="text-lg font-bold">Cómo leer los estados</h3>
+			<ul class="mt-4 grid gap-3 text-sm text-white/80 sm:grid-cols-2">
+				<li class="flex items-start gap-3"><StatusTag label="Firma válida" tone="pass" /><span>Lo emitió quien tiene la clave y nadie lo ha cambiado.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="Firma inválida" tone="fail" /><span>La clave no es la que lo firmó, o el token está modificado.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="Sin verificar" tone="warn" /><span>Falta la clave o no sirve para este token. No te fíes todavía de lo que dice.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="Alg none" tone="fail" /><span>El token no lleva firma: una aplicación no debe aceptarlo nunca.</span></li>
+			</ul>
+		</div>
+	</section>
+
+	<section id="faq" aria-labelledby="faq-heading" class="mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 pb-24 md:px-6">
+		<p class={eyebrowClass}>$ help --faq</p>
+		<h2 id="faq-heading" class={h2Class}>Preguntas frecuentes</h2>
+		<Faq />
+	</section>
+
+	<p id="copy-live" class="sr-only" aria-live="polite"></p>
 </Layout>
+
+<script>
+	import '../scripts/app';
+</script>

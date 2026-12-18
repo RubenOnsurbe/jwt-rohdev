@@ -1,0 +1,46 @@
+---
+// Campo del token, avisos y token coloreado. Se decodifica mientras se escribe, sin enviar nada.
+import ColoredToken from './ColoredToken.astro';
+import ConcealNote from './ConcealNote.astro';
+---
+
+<div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+	<div data-conceal>
+		<div class="flex flex-wrap items-baseline justify-between gap-2">
+			<label for="token-input" class="field-label">Token JWT</label>
+			<p class="signal">Todo en tu navegador</p>
+		</div>
+		<ConcealNote text="El token está oculto" />
+		<div data-sensitive class="mt-2 grid gap-6 lg:grid-cols-2">
+			<div>
+				<textarea
+					id="token-input"
+					class="field textarea min-h-[12rem] break-all"
+					placeholder="eyJhbGciOi… o Authorization: Bearer eyJ…"
+					autocomplete="off"
+					autocapitalize="off"
+					autocorrect="off"
+					spellcheck="false"
+					aria-describedby="token-warning token-notes token-error"
+				></textarea>
+				<p id="token-notes" class="mt-2 text-sm text-cyan-300" aria-live="polite" hidden></p>
+				<p id="token-error" class="error-text" aria-live="polite"></p>
+			</div>
+			<ColoredToken id="token-view" label="Token por partes" />
+		</div>
+	</div>
+
+	<p id="token-warning" class="notice mt-4">
+		Si este token es de producción y sigue vigente, trátalo como una contraseña. Cuando termines, pulsa Borrar todo.
+	</p>
+
+	<div class="form-footer mt-6">
+		<div class="flex flex-wrap gap-2">
+			<button type="button" id="example-basic" class="action-secondary">Probar un ejemplo</button>
+			<button type="button" id="example-entra" class="action-secondary">Ejemplo de Entra ID</button>
+		</div>
+		<button type="button" id="clear-all" class="action">Borrar todo</button>
+	</div>
+	<p class="mt-3 text-xs text-white/60">El token, los secretos y las claves se ocultan solos tras 5 minutos sin actividad o al cambiar de pestaña.</p>
+	<p id="clear-all-status" class="sr-only" aria-live="polite"></p>
+</div>

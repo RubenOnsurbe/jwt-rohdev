@@ -7,7 +7,7 @@
 import { decodeAnyBase64, utf8Encode } from './base64url';
 import { parseSpki } from './asn1';
 import type { DecodedToken } from './decode';
-import { describeKey, parsePublicKey, type PublicKeyMaterial } from './keys';
+import { PRIVATE_MESSAGE, describeKey, looksPrivate, parsePublicKey, type PublicKeyMaterial } from './keys';
 import { isAlgNone } from './validate';
 
 interface AlgInfo {
@@ -176,6 +176,8 @@ export async function verifyToken(token: DecodedToken, input: KeyInput, options:
 	const text = input.mode === 'secret' ? input.secret : input.text;
 	if (!text.trim()) return result('unverified', 'Falta la clave', `Este token usa ${alg}: para verificarlo hace falta ${FAMILY_NAME[info.family]}.`);
 
+	if (looksPrivate(text)) return result('unverified', 'No pegues claves privadas', PRIVATE_MESSAGE, { privateKey: true });
+
 	// Antes de tocar la clave: ¿es una clave pública haciéndose pasar por secreto?
 	if (info.family === 'HMAC') {
 		if (input.mode === 'secret' ? isPublicKeyAsSecret(input.secret, input.encoding) : parsePublicKey(input.text).ok) {
@@ -203,8 +205,8 @@ export async function verifyToken(token: DecodedToken, input: KeyInput, options:
 
 	const parsed = parsePublicKey(input.text);
 	if (!parsed.ok) {
-		const title = parsed.error === 'private' ? 'No pegues claves privadas' : 'No se puede leer la clave';
-		return result('unverified', title, parsed.message, { privateKey: parsed.error === 'private' });
+		const isPrivate = parsed.error === 'private';
+		return result('unverified', isPrivate ? 'No pegues claves privadas' : 'No se puede leer la clave', parsed.message, { privateKey: isPrivate });
 	}
 	if (info.family === 'HMAC') return result('unverified', 'Falta el secreto', `El token usa ${alg}, que se verifica con un secreto.`);
 

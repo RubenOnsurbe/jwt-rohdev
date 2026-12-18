@@ -1,0 +1,32 @@
+---
+// Exportar: JSON decodificado e informe en Markdown. Copiado de dns-rohdev y adaptado.
+// Nunca se incluye el token completo ni la firma, y no hay enlace para compartir: pondría un token en una URL.
+---
+
+<section id="exportar" aria-labelledby="export-title" class="mt-6 scroll-mt-24 rounded-2xl border border-white/10 bg-white/5 p-6">
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h3 id="export-title" class="text-lg font-bold">Exportar</h3>
+		<p class="signal">$ jwt report</p>
+	</div>
+	<p class="mt-2 max-w-prose text-sm text-white/80">
+		El informe lleva las comprobaciones, la cabecera y el contenido, pero nunca la firma ni el token completo.
+	</p>
+	<label class="mt-4 flex items-start gap-3 text-sm text-white/80">
+		<input id="export-anonymize" type="checkbox" checked autocomplete="off" class="mt-0.5 h-4 w-4 shrink-0 accent-cyan-500" />
+		<span>Ocultar los datos personales del informe: correo, nombre, identificadores de usuario e IPs</span>
+	</label>
+	<div class="form-footer mt-6">
+		<div class="flex flex-wrap gap-2">
+			<button type="button" id="export-report" class="action">Copiar informe en Markdown</button>
+			<button type="button" id="export-json" class="action-secondary">Copiar JSON decodificado</button>
+		</div>
+		<p class="text-sm text-white/60">El JSON se copia tal cual, con los datos personales.</p>
+	</div>
+	<details class="group mt-4">
+		<summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-white/80 hover:text-cyan-400">
+			<span aria-hidden="true" class="font-mono text-cyan-400 transition group-open:rotate-45">+</span>
+			Ver el informe
+		</summary>
+		<pre id="export-preview" class="raw-block max-h-[28rem]" tabindex="0" role="region" aria-label="Informe en Markdown"></pre>
+	</details>
+</section>

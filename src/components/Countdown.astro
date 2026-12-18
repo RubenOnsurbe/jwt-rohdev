@@ -1,0 +1,9 @@
+---
+// Cuenta atrás hasta exp. aria-live="off" para que no se lea cada segundo:
+// los lectores de pantalla tienen un texto fijo al lado.
+---
+
+<p id="countdown-wrap" class="font-mono text-xl font-medium tracking-[0.06em] md:text-2xl" hidden>
+	<span id="countdown" aria-hidden="true" aria-live="off"></span>
+	<span id="countdown-text" class="sr-only"></span>
+</p>
